@@ -1,0 +1,369 @@
+CREATE TABLE `addon_template_options` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `template_id` int(11) NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `price_add` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `is_default` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `template_id` (`template_id`),
+  CONSTRAINT `addon_template_options_ibfk_1` FOREIGN KEY (`template_id`) REFERENCES `addon_templates` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `addon_templates` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(80) NOT NULL,
+  `type` enum('radio','checkbox') NOT NULL DEFAULT 'radio',
+  `required` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `admins` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(80) NOT NULL,
+  `email` varchar(120) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `analytics_snapshots` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `snapshot_date` date NOT NULL,
+  `date_from` date NOT NULL,
+  `date_to` date NOT NULL,
+  `branch_id` int(11) DEFAULT NULL,
+  `total_revenue` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `total_orders` int(11) NOT NULL DEFAULT 0,
+  `delivered_orders` int(11) NOT NULL DEFAULT 0,
+  `avg_order_value` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_discount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `total_tax` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `new_customers` int(11) NOT NULL DEFAULT 0,
+  `returning_customers` int(11) NOT NULL DEFAULT 0,
+  `total_customers` int(11) NOT NULL DEFAULT 0,
+  `prev_revenue` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `prev_orders` int(11) NOT NULL DEFAULT 0,
+  `prev_customers` int(11) NOT NULL DEFAULT 0,
+  `top_items_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`top_items_json`)),
+  `order_sources_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`order_sources_json`)),
+  `peak_hours_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`peak_hours_json`)),
+  `revenue_trend_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`revenue_trend_json`)),
+  `deal_performance_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`deal_performance_json`)),
+  `cashier_perf_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`cashier_perf_json`)),
+  `branch_perf_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`branch_perf_json`)),
+  `status_breakdown_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`status_breakdown_json`)),
+  `health_score` int(11) NOT NULL DEFAULT 0,
+  `health_breakdown_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`health_breakdown_json`)),
+  `generated_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `snapshot_period` (`date_from`,`date_to`,`branch_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `branches` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(80) NOT NULL,
+  `address` varchar(255) NOT NULL,
+  `phone` varchar(30) DEFAULT NULL,
+  `lat` decimal(10,7) NOT NULL,
+  `lng` decimal(10,7) NOT NULL,
+  `opening_time` time DEFAULT '11:00:00',
+  `closing_time` time DEFAULT '23:00:00',
+  `delivery_radius_km` decimal(5,2) NOT NULL DEFAULT 8.00,
+  `dc_tier1_km` decimal(5,2) NOT NULL DEFAULT 5.00,
+  `dc_tier1_fee` decimal(8,2) NOT NULL DEFAULT 80.00,
+  `dc_tier2_fee` decimal(8,2) NOT NULL DEFAULT 150.00,
+  `free_delivery_above` decimal(8,2) DEFAULT NULL,
+  `prep_time_mins` int(11) NOT NULL DEFAULT 25,
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `cashier_login_log` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `cashier_id` int(11) NOT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `logged_in_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `cashier_id` (`cashier_id`),
+  CONSTRAINT `cashier_login_log_ibfk_1` FOREIGN KEY (`cashier_id`) REFERENCES `cashiers` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `cashiers` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `branch_id` int(11) DEFAULT NULL,
+  `name` varchar(80) NOT NULL,
+  `username` varchar(40) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `last_login_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `customers` (
+  `id` varchar(10) NOT NULL,
+  `first_name` varchar(60) NOT NULL,
+  `last_name` varchar(60) NOT NULL DEFAULT '',
+  `email` varchar(120) DEFAULT NULL,
+  `phone` varchar(30) NOT NULL DEFAULT '—',
+  `address` varchar(255) NOT NULL DEFAULT '—',
+  `password` varchar(255) NOT NULL,
+  `loyalty_pts` int(11) NOT NULL DEFAULT 200,
+  `tier` enum('Bronze','Silver','Gold','Platinum') NOT NULL DEFAULT 'Bronze',
+  `joined_date` varchar(20) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_phone` (`phone`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `deals` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(80) NOT NULL,
+  `description` varchar(200) DEFAULT NULL,
+  `badge` varchar(30) DEFAULT '? Deal',
+  `deal_type` enum('bundle','category','product') NOT NULL DEFAULT 'bundle',
+  `discount_type` enum('percent','fixed','fixed_price') NOT NULL DEFAULT 'percent',
+  `discount_value` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `min_qty` int(11) NOT NULL DEFAULT 1,
+  `target_ids` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`target_ids`)),
+  `time_from` time DEFAULT NULL,
+  `time_to` time DEFAULT NULL,
+  `stackable` tinyint(1) NOT NULL DEFAULT 0,
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `inventory` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `branch_id` int(11) DEFAULT NULL,
+  `menu_item_id` int(11) DEFAULT NULL,
+  `name` varchar(120) NOT NULL,
+  `category` enum('ingredients','packaged','packaging') NOT NULL DEFAULT 'ingredients',
+  `unit` varchar(20) NOT NULL DEFAULT 'kg',
+  `quantity` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `qty_per_sale` decimal(10,2) NOT NULL DEFAULT 1.00,
+  `min_quantity` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `cost_per_unit` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `expiry_date` date DEFAULT NULL,
+  `supplier` varchar(120) DEFAULT NULL,
+  `notes` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `inventory_deductions` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `inventory_id` int(11) NOT NULL,
+  `order_id` varchar(20) NOT NULL,
+  `item_name` varchar(120) NOT NULL,
+  `qty_deducted` decimal(10,2) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `inventory_id` (`inventory_id`),
+  CONSTRAINT `inventory_deductions_ibfk_1` FOREIGN KEY (`inventory_id`) REFERENCES `inventory` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `inventory_purchases` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `inventory_id` int(11) NOT NULL,
+  `item_name` varchar(120) NOT NULL,
+  `quantity` decimal(10,2) NOT NULL,
+  `unit` varchar(20) NOT NULL,
+  `cost_per_unit` decimal(10,2) NOT NULL,
+  `total_cost` decimal(10,2) NOT NULL,
+  `supplier` varchar(120) DEFAULT NULL,
+  `purchase_date` date NOT NULL DEFAULT curdate(),
+  `notes` varchar(255) DEFAULT NULL,
+  `added_by` varchar(80) DEFAULT 'Admin',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `inventory_id` (`inventory_id`),
+  CONSTRAINT `inventory_purchases_ibfk_1` FOREIGN KEY (`inventory_id`) REFERENCES `inventory` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `login_attempts` (
+  `id_hash` char(64) NOT NULL,
+  `attempts` int(11) NOT NULL DEFAULT 0,
+  `locked_until` datetime DEFAULT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE `loyalty_history` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_id` varchar(10) NOT NULL,
+  `type` enum('earn','spend','bonus') NOT NULL DEFAULT 'earn',
+  `icon` varchar(10) NOT NULL DEFAULT '⭐',
+  `description` varchar(120) NOT NULL,
+  `points` int(11) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `customer_id` (`customer_id`),
+  CONSTRAINT `loyalty_history_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `menu_categories` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `slug` varchar(60) NOT NULL,
+  `label` varchar(80) NOT NULL,
+  `emoji` varchar(10) NOT NULL DEFAULT '?',
+  `sort_order` int(11) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `menu_items` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `branch_id` int(11) DEFAULT NULL,
+  `name` varchar(120) NOT NULL,
+  `description` varchar(255) NOT NULL DEFAULT '',
+  `price` decimal(10,2) NOT NULL,
+  `sale_price` decimal(10,2) DEFAULT NULL,
+  `emoji` varchar(10) NOT NULL DEFAULT '?',
+  `image` varchar(255) DEFAULT NULL,
+  `category` varchar(60) NOT NULL DEFAULT 'sides',
+  `badge` enum('hot','new','') NOT NULL DEFAULT '',
+  `available` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `order_items` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `order_id` varchar(10) NOT NULL,
+  `menu_item_id` int(11) DEFAULT NULL,
+  `item_name` varchar(120) NOT NULL,
+  `emoji` varchar(10) NOT NULL DEFAULT '?',
+  `price` decimal(10,2) NOT NULL,
+  `qty` int(11) NOT NULL DEFAULT 1,
+  `variants_json` text DEFAULT NULL,
+  `item_total` decimal(10,2) NOT NULL DEFAULT 0.00,
+  PRIMARY KEY (`id`),
+  KEY `order_id` (`order_id`),
+  CONSTRAINT `order_items_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `orders` (
+  `id` varchar(10) NOT NULL,
+  `customer_id` varchar(10) DEFAULT NULL,
+  `customer_name` varchar(120) NOT NULL,
+  `customer_phone` varchar(30) NOT NULL DEFAULT '—',
+  `customer_address` varchar(255) NOT NULL DEFAULT '—',
+  `subtotal` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `discount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `tax_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `tip_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `delivery_fee` decimal(10,2) NOT NULL DEFAULT 80.00,
+  `total` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `status` enum('pending','preparing','on_the_way','delivered','rejected','pre_order') NOT NULL DEFAULT 'pending',
+  `order_source` enum('online','walk_in','whatsapp','foodpanda') NOT NULL DEFAULT 'online',
+  `cashier_id` int(11) DEFAULT NULL,
+  `offline_temp_id` varchar(32) DEFAULT NULL COMMENT 'OFFLINE-YYYYMMDD-XXX — set on sync to prevent duplicates',
+  `rider_id` int(11) DEFAULT NULL,
+  `rider_rejected_reason` varchar(100) DEFAULT NULL,
+  `rider_assigned_at` datetime DEFAULT NULL,
+  `branch_id` int(11) DEFAULT NULL,
+  `order_type` enum('delivery','pickup','dine_in') NOT NULL DEFAULT 'delivery',
+  `scheduled_for` datetime DEFAULT NULL,
+  `delivery_distance_km` decimal(5,2) DEFAULT NULL,
+  `pts_earned` int(11) NOT NULL DEFAULT 0,
+  `pts_redeemed` int(11) NOT NULL DEFAULT 0,
+  `redeemed_reward` varchar(120) DEFAULT NULL,
+  `promo_used` varchar(30) DEFAULT NULL,
+  `payment_method` enum('cod','bank_transfer','jazzcash','stripe') NOT NULL DEFAULT 'cod',
+  `payment_status` enum('pending','paid','failed') NOT NULL DEFAULT 'pending',
+  `guest_name` varchar(120) DEFAULT NULL,
+  `guest_phone` varchar(30) DEFAULT NULL,
+  `guest_address` varchar(255) DEFAULT NULL,
+  `placed_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `idx_offline_temp_id` (`offline_temp_id`),
+  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `promo_codes` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `code` varchar(30) NOT NULL,
+  `type` enum('percent','fixed') NOT NULL DEFAULT 'percent',
+  `value` decimal(10,2) NOT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `rider_deliveries` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `rider_id` int(11) NOT NULL,
+  `order_id` varchar(20) NOT NULL,
+  `assigned_at` datetime NOT NULL,
+  `delivered_at` datetime DEFAULT NULL,
+  `rejected_at` datetime DEFAULT NULL,
+  `reject_reason` varchar(100) DEFAULT NULL,
+  `earning` decimal(8,2) NOT NULL DEFAULT 0.00,
+  PRIMARY KEY (`id`),
+  KEY `rider_id` (`rider_id`),
+  CONSTRAINT `rider_deliveries_ibfk_1` FOREIGN KEY (`rider_id`) REFERENCES `riders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `riders` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(80) NOT NULL,
+  `phone` varchar(20) NOT NULL,
+  `cnic` varchar(20) DEFAULT NULL,
+  `vehicle_type` varchar(50) DEFAULT NULL,
+  `vehicle_number` varchar(20) DEFAULT NULL,
+  `branch_id` int(11) DEFAULT NULL,
+  `pin_hash` varchar(255) NOT NULL,
+  `status` enum('available','on_delivery','off_duty') NOT NULL DEFAULT 'available',
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `total_deliveries` int(11) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `settings` (
+  `setting_key` varchar(80) NOT NULL,
+  `setting_value` text DEFAULT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`setting_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `store_holidays` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `date` date NOT NULL,
+  `reason` varchar(120) DEFAULT NULL,
+  `all_day` tinyint(1) NOT NULL DEFAULT 1,
+  `start_time` time DEFAULT NULL,
+  `end_time` time DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_date` (`date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `variant_groups` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `menu_item_id` int(11) NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `type` enum('radio','checkbox') NOT NULL DEFAULT 'radio',
+  `required` tinyint(1) NOT NULL DEFAULT 0,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `template_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `menu_item_id` (`menu_item_id`),
+  CONSTRAINT `variant_groups_ibfk_1` FOREIGN KEY (`menu_item_id`) REFERENCES `menu_items` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `variant_options` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `group_id` int(11) NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `price_add` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `is_default` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `group_id` (`group_id`),
+  CONSTRAINT `variant_options_ibfk_1` FOREIGN KEY (`group_id`) REFERENCES `variant_groups` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE `reviews` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `order_id` varchar(10) NOT NULL,
+  `customer_id` varchar(10) DEFAULT NULL,
+  `customer_name` varchar(120) NOT NULL DEFAULT '',
+  `rating` tinyint(1) NOT NULL,
+  `comment` varchar(500) NOT NULL DEFAULT '',
+  `status` enum('pending','approved','hidden') NOT NULL DEFAULT 'pending',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `order_id` (`order_id`),
+  KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+;

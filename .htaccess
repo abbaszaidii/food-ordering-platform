@@ -1,0 +1,56 @@
+# =========================================================
+# FoodFlow — .htaccess: Hide .php extensions
+# =========================================================
+# Result:
+#   yourdomain.com/customer/checkout   -> serves customer/checkout.php
+#   yourdomain.com/admin/orders        -> serves admin/orders.php
+#   yourdomain.com/customer/checkout.php  -> redirects to /customer/checkout
+#
+# IMPORTANT: Rule #1 below MUST stay first. It ensures that requests for
+# files which physically exist (including .php files called directly by
+# fetch/AJAX, e.g. place_order.php) are served AS-IS without any redirect.
+# This is required so POST requests with a body (like checkout/place order)
+# are never converted to GET (which happens on redirect and strips the body).
+# =========================================================
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# ── One address: send www to the plain domain ───────────────────────
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+# ── Never serve site config or update notes directly ────────────────
+RewriteRule ^(config|install|tests)/ - [F,L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# ── Rule 1: Existing files (including .php) are served directly ─────
+# No redirect — critical for AJAX/POST endpoints.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# ── Rule 2: If someone visits /page.php directly, redirect to /page ──
+# (clean URL, only for GET requests)
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[\s?] [NC]
+RewriteCond %{REQUEST_METHOD} GET
+RewriteRule ^ /%1 [R=301,L]
+
+# ── Rule 3: /page -> page.php (internal rewrite, no redirect) ────────
+# Only if /page does not exist as a real file/folder, but page.php does.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.*)$ $1.php [L]
+</IfModule>
+
+# ── Browser security headers ────────────────────────────────────────
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+# ── Prevent caching of dynamic PHP responses ────────────────────────
+<FilesMatch "\.(php)$">
+  Header set Cache-Control "no-store, no-cache, must-revalidate"
+</FilesMatch>

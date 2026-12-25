@@ -1,0 +1,63 @@
+/* css/rider-portal.css — The rider screen: each delivery is a big ticket on the rail, made for one hand. */
+body{font-family:'Karla',system-ui,sans-serif;background:var(--night);color:#fff;font-size:17px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.r-shell{width:min(480px,100%);min-height:100dvh;margin:0 auto;background:linear-gradient(var(--night),var(--night-2));overflow:hidden}
+.r-nav{position:static;gap:10px;padding:10px 14px;padding-top:calc(10px + var(--safe-top));background:none;box-shadow:none}
+.r-nav .plate{flex:none;display:grid;place-items:center;height:50px;min-width:50px;padding:4px 9px;border-radius:9px;background:var(--brand-ink)}
+.r-nav .plate img{display:block;max-height:42px;max-width:84px}
+.r-nav .plate.on-paper{background:#fff}
+.r-hello{flex:1;min-width:0;font:400 22px/1.05 var(--disp);letter-spacing:.015em;text-transform:uppercase;overflow-wrap:anywhere}
+.r-hello small{display:block;font:500 13.5px 'Karla',sans-serif;letter-spacing:0;text-transform:none;color:#cfdcdc}
+.r-logout{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:700;background:rgba(255,255,255,.12)}
+.status-bar{background:none;border:0;padding:0 14px 8px;justify-content:stretch}
+.status-bar>span{display:none}
+.status-bar>div{display:grid !important;grid-template-columns:1fr 1fr;width:100%}
+.status-bar form{display:block !important}
+.s-pill{width:100%;min-height:46px;border-radius:11px;font-size:15.5px;font-weight:800}
+.s-on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.s-off{background:rgba(255,255,255,.1);color:#fff;border-color:transparent}
+.stats-grid{gap:8px;padding:0 14px 8px}
+.stat-box{background:rgba(255,255,255,.09);box-shadow:none;border-radius:11px;padding:8px 10px;text-align:left}
+.stat-val{font:400 24px/1.15 var(--disp) !important;letter-spacing:.01em;color:#fff}
+.stat-lbl{font-size:13.5px;color:#cfdcdc;margin:0}
+.tabs{background:#070a0b;border:0;padding:0}
+.tab{min-height:54px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:800;color:#cfdcdc;border-bottom:0;box-shadow:none}
+.tab.active{color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.r-rail{position:relative;z-index:3;height:18px;margin-top:6px;background:linear-gradient(#eef1f1,#a8b1b3 22%,#646e71 58%,#2b3335);box-shadow:0 5px 12px rgba(0,0,0,.5)}
+.tab-pane{padding:0 14px 34px}
+#tab-history{padding-top:14px}
+
+/* Delivery ticket */
+.o-card{position:relative;margin:-4px 0 44px;padding:22px 16px 14px;background:var(--tk);color:var(--tk-ink);border:0;border-radius:0;box-shadow:0 14px 26px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.55,0,.75,.2)}
+.o-card.gone{transform:translateX(120%) rotate(6deg)}
+.o-card::before{content:"";position:absolute;z-index:4;top:-12px;left:50%;width:60px;height:26px;margin-left:-30px;border-radius:0 0 10px 10px;background:linear-gradient(#d9dfe0,#7f898c 55%,#4e585a)}
+.o-card::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:11px;background:linear-gradient(135deg,var(--tk) 50%,transparent 50%) 0 0/14px 11px repeat-x,linear-gradient(225deg,var(--tk) 50%,transparent 50%) 0 0/14px 11px repeat-x}
+.o-card.new-card{animation:riderprint .6s cubic-bezier(.2,.75,.25,1)}
+@keyframes riderprint{from{transform:translateY(-60px);opacity:0}to{transform:none;opacity:1}}
+.o-id{font:700 14px var(--mono);color:var(--tk-ink-2)}
+.o-name{font:400 31px/1.08 var(--disp);letter-spacing:.01em;text-transform:uppercase;margin:4px 0 2px;overflow-wrap:anywhere}
+.o-addr{font-size:18px;font-weight:700;color:var(--tk-ink);margin-bottom:0;overflow-wrap:anywhere}
+.o-meta{margin:10px 0;padding:8px 0;border-block:2px dashed var(--tk-rule);font:500 15px var(--mono)}
+.o-collect{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800}
+.o-collect b{font:400 34px/1 var(--disp);letter-spacing:.01em}
+.o-collect b.paid{color:var(--st-good)}
+.o-actions{margin-top:12px}
+.r-btn{min-height:54px;border-radius:11px;border:2px solid var(--tk-ink);background:none;color:var(--tk-ink);font-size:16px;font-weight:800;text-decoration:none}
+.o-btn-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.btn-done{width:100%;min-height:64px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:400 24px var(--disp);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 62%,#000)}
+.btn-done:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 62%,#000)}
+.btn-rej{border:0;min-height:44px;color:var(--st-bad);font-size:15.5px}
+.o-stamp{position:absolute;z-index:5;left:50%;top:42%;padding:4px 14px;border:5px solid var(--st-good);border-radius:9px;color:var(--st-good);background:rgba(255,250,240,.88);font:400 36px var(--disp);white-space:nowrap;transform:translate(-50%,-50%) rotate(-10deg) scale(2.2);opacity:0;pointer-events:none}
+.o-card.stamped .o-stamp{animation:riderstamp .3s forwards}
+@keyframes riderstamp{to{opacity:1;transform:translate(-50%,-50%) rotate(-10deg) scale(1)}}
+
+.empty-state{padding:56px 14px;color:#d0dcdc}
+.empty-state h2{margin:0;font:400 36px/1.1 var(--disp);text-transform:uppercase;color:#fff}
+.empty-state p{margin:6px 0 0}
+.hist-card{background:rgba(255,255,255,.09);color:#fff}
+.hist-card div{color:inherit !important}
+.hist-icon{background:rgba(255,255,255,.14) !important;font-size:15px}
+.rej-modal{background:var(--tk);color:var(--tk-ink)}
+.rej-option{min-height:50px;display:flex;align-items:center;font-size:16px}
+.new-order-alert{background:var(--accent);color:var(--accent-ink);animation:none}
+@media (prefers-reduced-motion:reduce){.o-card{transition-duration:.01ms}.o-card.new-card{animation:none}.o-card.stamped .o-stamp{animation-duration:.01ms}}

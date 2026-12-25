@@ -1,0 +1,112 @@
+/* css/staff-login.css — The ticket-rail login for owner, cashier and rider. */
+:root{
+  --brand:#1ba4ac;--brand-ink:#0b5d62;--accent:#fbce0b;--accent-ink:#2e2500;
+  --tk:#fffaf0;--tk-2:#f6eedd;--ink:#1d1b16;--ink-2:#5d584c;--rule:#d8cdb6;
+  --bad:#b4261c;--good:#14724a;
+  --night:color-mix(in srgb,var(--brand-ink) 22%,#0a0d0e);
+  --night-2:color-mix(in srgb,var(--brand-ink) 42%,#0a0d0e);
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --body:'Karla',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--night);min-height:100dvh;overflow-x:hidden;transition:background-color .5s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.scene{position:relative;min-height:100dvh;padding-top:62px;display:flex;flex-direction:column;align-items:center;overflow:hidden;
+  background:radial-gradient(1000px 620px at 50% 8%,var(--night-2),transparent 70%)}
+/* Steam-warm glow from under the pass */
+.scene::after{content:"";position:absolute;inset:auto 0 0;height:34%;pointer-events:none;
+  background:linear-gradient(to top,color-mix(in srgb,var(--accent) 11%,transparent),transparent)}
+
+/* Headline and ticket side by side */
+.stage{position:relative;z-index:5;display:flex;gap:72px;align-items:flex-start;justify-content:center;width:min(1060px,100%);padding:0 32px}
+.hero{flex:1;min-width:0;max-width:520px;padding-top:128px;color:#fff}
+.hero h2{margin:0;font:400 clamp(58px,7.2vw,92px)/.98 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em}
+.hero h2 em{font-style:normal;color:var(--accent);transition:color .4s}
+.hero p{margin:18px 0 0;max-width:27em;font-size:19px;line-height:1.45;color:#d5dede}
+/* The steel rail */
+.rail{position:absolute;z-index:4;top:30px;left:0;right:0;height:26px;
+  background:linear-gradient(#f3f5f5 0,#b7bfc1 16%,#6f797c 48%,#444d50 74%,#21282a 100%);
+  box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.rail::after{content:"";position:absolute;inset:6px 0 auto;height:2px;background:rgba(255,255,255,.45)}
+
+/* Tickets drifting along behind */
+.drift{position:absolute;z-index:2;top:50px;left:0;width:100%;height:240px;pointer-events:none}
+.mini{position:absolute;top:0;left:0;width:132px;padding:12px 10px 16px;background:var(--tk-2);color:#3b372c;
+  font:500 11px/1.5 var(--mono);opacity:.34;transform-origin:top center;animation:slide 64s linear infinite;
+  animation-delay:var(--d);box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.mini b{display:block;font-weight:700;border-bottom:1px dashed #a79d86;padding-bottom:4px;margin-bottom:4px}
+@keyframes slide{from{transform:translateX(-160px) rotate(1deg)}to{transform:translateX(calc(100vw + 160px)) rotate(-1deg)}}
+
+/* The main ticket */
+.hang{position:relative;z-index:5;flex:none;width:min(404px,calc(100vw - 32px));margin-top:-6px;transform-origin:50% -24px;will-change:transform}
+.clip{position:absolute;z-index:6;top:-26px;left:50%;width:74px;height:40px;margin-left:-37px;border-radius:0 0 12px 12px;
+  background:linear-gradient(#d9dfe0,#7f898c 55%,#4e585a);box-shadow:0 5px 9px rgba(0,0,0,.5)}
+.clip::after{content:"";position:absolute;left:13px;right:13px;bottom:8px;height:4px;border-radius:9px;background:rgba(0,0,0,.35)}
+.printer{overflow:hidden;padding:0 12px 34px;margin:0 -12px}
+.ticket{position:relative;background:var(--tk);padding:26px 22px 16px;box-shadow:0 24px 48px rgba(0,0,0,.55);
+  background-image:linear-gradient(to bottom,rgba(0,0,0,.09),transparent 22px)}
+.ticket.print{animation:print .85s cubic-bezier(.2,.75,.25,1)}
+@keyframes print{from{transform:translateY(-104%)}to{transform:none}}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;
+  background:linear-gradient(135deg,var(--tk) 50%,transparent 50%) 0 0/16px 12px repeat-x,linear-gradient(225deg,var(--tk) 50%,transparent 50%) 0 0/16px 12px repeat-x}
+
+.head{display:flex;align-items:center;gap:12px}
+.plate{flex:none;display:grid;place-items:center;height:60px;min-width:60px;max-width:138px;padding:6px 10px;border-radius:10px;background:var(--brand-ink);transition:background-color .4s}
+.plate img{display:block;max-height:48px;max-width:118px;width:auto;height:auto}
+.plate.on-paper{background:none;padding:0}
+.plate.on-paper img{max-height:60px;max-width:138px}
+.logo{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--brand-ink);color:#fff;font:400 24px/1 Anton,sans-serif;transition:background-color .4s}
+.head h1{margin:0;font:400 27px/1.05 Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.meta{display:flex;justify-content:space-between;gap:12px;margin:12px 0 0;padding-bottom:10px;border-bottom:2px dashed var(--rule);font:500 12.5px/1.4 var(--mono);color:var(--ink-2)}
+.greet{margin:0 0 8px;font-size:16.5px;font-weight:700;line-height:1.3}
+.form{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.line{display:block}
+.line>span{display:flex;justify-content:space-between;align-items:baseline;font:700 12.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.line .tick{color:var(--good);opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s cubic-bezier(.3,1.8,.5,1);text-transform:none}
+.line.ok .tick{opacity:1;transform:none}
+.field{position:relative;display:block}
+.field input{width:100%;height:44px;padding:0 44px 0 2px;background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;font:500 17px var(--mono);transition:border-color .15s,background-color .15s}
+.field input:hover{background:rgba(0,0,0,.025)}
+.field input:focus{outline:0;border-bottom-color:var(--brand-ink);background:color-mix(in srgb,var(--brand) 9%,transparent)}
+.eye{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center;color:var(--ink-2)}
+.eye:hover{color:var(--ink)}
+.help{margin:2px 0 0;min-height:19px;font-size:14px;font-weight:500;color:var(--bad)}
+.caps{color:#8a5a00}
+
+/* Rider PIN boxes */
+.pin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.pin input{width:100%;min-width:0;height:52px;text-align:center;font:700 25px var(--mono);border:2px solid var(--ink);border-radius:9px;background:transparent}
+.pin input:focus{outline:3px solid var(--accent);outline-offset:1px;background:color-mix(in srgb,var(--brand) 9%,transparent)}
+
+.total{display:flex;justify-content:space-between;font:700 14px var(--mono);margin:2px 0 10px;padding-top:8px;border-top:2px dashed var(--rule)}
+.total i{font-style:normal;color:var(--ink-2)}
+.total i.ready{color:var(--good)}
+.go{width:100%;min-height:56px;background:var(--accent);color:var(--accent-ink);border-radius:11px;font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;
+  box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 62%,#000);transition:transform .08s,box-shadow .08s,filter .15s}
+.go:hover{filter:brightness(1.05)}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 62%,#000)}
+.go[disabled]{cursor:wait;filter:saturate(.7)}
+.foot{margin:13px 0 0;text-align:center;font:500 12.5px var(--mono);color:var(--ink-2)}
+.foot a{color:inherit}
+
+/* Stamp */
+.stamp{position:absolute;z-index:3;left:50%;top:50%;padding:6px 18px;border:5px solid currentColor;border-radius:9px;font:400 44px/1.1 Anton,Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none;transform:translate(-50%,-50%) rotate(-11deg) scale(2.4);}
+.stamp.hit{animation:stamp .34s cubic-bezier(.2,.9,.3,1.1) forwards}
+@keyframes stamp{to{opacity:.88;transform:translate(-50%,-50%) rotate(-11deg) scale(1)}}
+.stamp.good{color:var(--good)}.stamp.bad{color:var(--bad)}
+.ticket.shake{animation:shake .38s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.hang.sent{transition:transform .5s cubic-bezier(.55,0,.75,.2),visibility 0s .5s;transform:translateY(-130%) !important;visibility:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:920px){.stage{padding:0;justify-content:center}.hero{display:none}}
+@media (max-width:720px){.drift{display:none}}
+@media (max-height:760px) and (min-width:721px){.scene{padding-top:58px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}.mini{display:none}}
+
+.field input[type=hidden]{display:none}
+#serverError{min-height:0;margin:0}
+#serverError:not(:empty){margin:0 0 8px}
+.foot{font-size:12.5px}

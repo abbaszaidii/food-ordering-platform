@@ -1,0 +1,9 @@
+# Each site's own login details
+config/credentials.php
+# Uploaded images; the folders and their access rules stay
+uploads/*/*
+!uploads/*/.gitkeep
+!uploads/*/.htaccess
+# Local leftovers
+*.log
+Thumbs.db
